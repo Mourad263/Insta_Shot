@@ -1,0 +1,17 @@
+packages:
+  - apps/*
+  - packages/*
+  - modules/*
+
+# Hoisted layout: safest for Gradle/CMake resolution of local Expo modules (see research.md).
+nodeLinker: hoisted
+
+# Packages allowed to run install scripts (pnpm 10 blocks them by default).
+onlyBuiltDependencies:
+  - esbuild
+
+# Only fetch optional native binaries (esbuild, lightningcss, ...) for the machine running install.
+supportedArchitectures:
+  os: [current]
+  cpu: [current]
+  libc: [current]

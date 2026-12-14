@@ -1,0 +1,121 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.instashot'
+version = '0.1.0'
+
+import javax.inject.Inject
+
+// Copies files from packages/ into a generated asset folder. The folder is registered through the
+// AGP Variant API (androidComponents below), which also wires the task dependency; AGP 9 no longer
+// accepts Provider-based directories in android.sourceSets.
+abstract class InstashotAssetsTask extends DefaultTask {
+  @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+  abstract ConfigurableFileCollection getSources()
+
+  @Input
+  abstract Property<String> getTargetPath()
+
+  @Input @Optional
+  abstract Property<String> getMissingMessage()
+
+  @OutputDirectory
+  abstract DirectoryProperty getOutputDir()
+
+  @Inject
+  abstract FileSystemOperations getFs()
+
+  @TaskAction
+  void copyAssets() {
+    if (sources.files.any { !it.exists() }) {
+      throw new GradleException(missingMessage.getOrElse('Generated asset source missing.'))
+    }
+    fs.sync { spec ->
+      spec.from(sources)
+      spec.into(outputDir.dir(targetPath.get()))
+    }
+  }
+}
+
+
+// The parser bundle and rule packs are built from packages/ and copied into the APK as assets,
+// so the background host always runs the same bundle the Node tests ran.
+def repoRoot = file("${projectDir}/../../..")
+def parserBundle = new File(repoRoot, 'packages/parser-core/dist/parser-core.bundle.js')
+
+def copyParserBundle = tasks.register('copyInstashotParserBundle', InstashotAssetsTask) {
+  sources.from(parserBundle)
+  targetPath.set('instashot')
+  missingMessage.set('Parser bundle missing. Run `pnpm build:parser` at the repository root first.')
+  outputDir.set(layout.buildDirectory.dir('generated/instashot/parserBundle'))
+}
+
+def copyRulePacks = tasks.register('copyInstashotRulePacks', InstashotAssetsTask) {
+  sources.from(new File(repoRoot, 'packages/bank-rules/rulepacks'))
+  targetPath.set('instashot/rulepacks')
+  outputDir.set(layout.buildDirectory.dir('generated/instashot/rulePacks'))
+}
+
+// Fixtures for the instrumented parity test only (device-test APK, never the app).
+def copyTestAssets = tasks.register('copyInstashotTestAssets', InstashotAssetsTask) {
+  sources.from(new File(repoRoot, 'packages/bank-rules/fixtures'))
+  targetPath.set('instashot/fixtures')
+  outputDir.set(layout.buildDirectory.dir('generated/instashot/testAssets'))
+}
+
+def architectures = (findProperty('reactNativeArchitectures') ?: 'armeabi-v7a,arm64-v8a,x86,x86_64').split(',')
+
+android {
+  namespace "app.instashot.parserhost"
+  if (rootProject.ext.has('ndkVersion')) {
+    ndkVersion rootProject.ext.ndkVersion
+  }
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    ndk { abiFilters(*architectures) }
+    externalNativeBuild {
+      cmake {
+        arguments '-DANDROID_STL=c++_shared'
+      }
+    }
+  }
+  buildFeatures {
+    prefab true
+  }
+  externalNativeBuild {
+    cmake {
+      path 'CMakeLists.txt'
+    }
+  }
+  packaging {
+    jniLibs {
+      // Provided by react-android / hermes-android in the app; do not package a second copy.
+      excludes += ['**/libc++_shared.so', '**/libjsi.so', '**/libhermesvm.so', '**/libreactnative.so', '**/libfbjni.so']
+    }
+  }
+}
+
+androidComponents {
+  onVariants(selector().all()) { variant ->
+    // Production assets for every variant (debug and release): parser bundle and signed-later rule packs.
+    variant.sources.assets?.addGeneratedSourceDirectory(copyParserBundle, { it.outputDir })
+    variant.sources.assets?.addGeneratedSourceDirectory(copyRulePacks, { it.outputDir })
+    variant.deviceTests.values().each { test ->
+      test.sources.assets?.addGeneratedSourceDirectory(copyTestAssets, { it.outputDir })
+    }
+  }
+}
+
+dependencies {
+  implementation 'com.facebook.react:react-android'
+  implementation 'com.facebook.react:hermes-android'
+
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.json:json:20260814'
+  androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+  androidTestImplementation 'androidx.test:runner:1.7.0'
+}

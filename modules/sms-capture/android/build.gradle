@@ -1,0 +1,79 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.instashot'
+version = '0.1.0'
+
+import javax.inject.Inject
+
+// Copies files from packages/ into a generated asset folder. The folder is registered through the
+// AGP Variant API (androidComponents below), which also wires the task dependency; AGP 9 no longer
+// accepts Provider-based directories in android.sourceSets.
+abstract class InstashotAssetsTask extends DefaultTask {
+  @InputFiles @PathSensitive(PathSensitivity.RELATIVE)
+  abstract ConfigurableFileCollection getSources()
+
+  @Input
+  abstract Property<String> getTargetPath()
+
+  @Input @Optional
+  abstract Property<String> getMissingMessage()
+
+  @OutputDirectory
+  abstract DirectoryProperty getOutputDir()
+
+  @Inject
+  abstract FileSystemOperations getFs()
+
+  @TaskAction
+  void copyAssets() {
+    if (sources.files.any { !it.exists() }) {
+      throw new GradleException(missingMessage.getOrElse('Generated asset source missing.'))
+    }
+    fs.sync { spec ->
+      spec.from(sources)
+      spec.into(outputDir.dir(targetPath.get()))
+    }
+  }
+}
+
+
+// Fixtures for the instrumented end-to-end test only (device-test APK, never the app). The debug-only
+// demo overlay stays a static asset in src/debug/assets and is not part of release builds.
+def copyTestAssets = tasks.register('copyInstashotTestAssets', InstashotAssetsTask) {
+  sources.from(file("${projectDir}/../../../packages/bank-rules/fixtures"))
+  targetPath.set('instashot/fixtures')
+  outputDir.set(layout.buildDirectory.dir('generated/instashot/testAssets'))
+}
+
+android {
+  namespace "app.instashot.smscapture"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+  }
+}
+
+androidComponents {
+  onVariants(selector().all()) { variant ->
+    variant.deviceTests.values().each { test ->
+      test.sources.assets?.addGeneratedSourceDirectory(copyTestAssets, { it.outputDir })
+    }
+  }
+}
+
+dependencies {
+  implementation project(':instashot-secure-keys')
+  implementation project(':instashot-ledger')
+  implementation project(':instashot-parser-host')
+  implementation 'androidx.core:core-ktx:1.17.0'
+  implementation 'androidx.work:work-runtime-ktx:2.12.0'
+
+  testImplementation 'junit:junit:4.13.2'
+  testImplementation 'org.json:json:20260814'
+  androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+  androidTestImplementation 'androidx.test:runner:1.7.0'
+}

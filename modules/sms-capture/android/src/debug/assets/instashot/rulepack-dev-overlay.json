@@ -1,0 +1,6 @@
+{
+  "banque_misr": {
+    "extraSenderIds": ["15550001001"],
+    "enabledForDevelopment": true
+  }
+}

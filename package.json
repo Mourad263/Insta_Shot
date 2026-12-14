@@ -1,0 +1,17 @@
+{
+  "name": "insta-shot",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build:parser": "pnpm --filter @instashot/parser-core bundle",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "test": "pnpm build:parser && pnpm -r --if-present test",
+    "check:privacy": "node tools/check-logs.mjs && node tools/check-release-isolation.mjs",
+    "test:tools": "node --experimental-strip-types --no-warnings --test \"tools/*.test.mjs\"",
+    "check:i18n": "node --experimental-strip-types --no-warnings tools/check-i18n.mjs"
+  }
+}

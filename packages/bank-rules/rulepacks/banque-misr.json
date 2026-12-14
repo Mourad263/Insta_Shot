@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "bankId": "banque_misr",
+  "version": "2026.12.11-synthetic.1",
+  "synthetic": true,
+  "productionEnabled": false,
+  "senderIds": [
+    "BanqueMisr"
+  ],
+  "creditMarkers": [
+    "[اأإ]ضاف[ةه]",
+    "لحسابكم",
+    "[اإ]يداع"
+  ],
+  "messageStarts": [
+    "تم [اأإ]ضاف[ةه]",
+    "تم تنفيذ",
+    "تم ال[اآ]ن خصم"
+  ],
+  "referencePattern": "^[0-9]{8,20}$",
+  "maskChars": "xX*",
+  "identifiers": {
+    "account_suffix": {
+      "lengths": [
+        4
+      ],
+      "separators": []
+    }
+  },
+  "creditTemplates": [
+    {
+      "id": "bm.instapay.credit.ar.v1",
+      "language": "ar",
+      "pattern": "^تم [اأإ]ضاف[ةه] تحويل لحظي لحسابكم رقم (?<account>[xX*]{2,}[0-9]{4}) بمبلغ (?<amount>[0-9][0-9.,]*) (?<currency>جم|جنيه|ج\\.م|EGP) من (?<name>[^0-9]+?) رقم مرجعي (?<reference>[0-9]+) يوم (?<date>[0-9]{2}-[0-9]{2}-[0-9]{4}) الساع[ةه] (?<time>[0-9]{2}:[0-9]{2}) للمزيد اتصل عل[يى] 19888$"
+    }
+  ],
+  "exclusionTemplates": [
+    {
+      "id": "bm.instapay.debit.ar.v1",
+      "kind": "outgoing_transfer",
+      "prefix": "^تم تنفيذ تحويل لحظي من حسابكم"
+    },
+    {
+      "id": "bm.card.purchase.ar.v1",
+      "kind": "card_purchase",
+      "prefix": "^تم ال[اآ]ن خصم"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+import type ar from '../ar/capture';
+import type { Translation } from '../types';
+
+export default {
+  title: 'Automatic recording',
+  state_not_configured_title: 'Record incoming transfers automatically',
+  state_not_configured: 'Track incoming transfers to your selected accounts using bank messages.',
+  privacy: 'Your messages are processed on your device and are not uploaded to our servers.',
+  state_skipped: 'Automatic recording is off. You can turn it on at any time.',
+  state_permission_denied: 'Permission was not granted. Transfers will not be recorded automatically; the rest of the app works as usual.',
+  state_permission_blocked: 'Permission is turned off in phone settings. Turn it on in Settings to record transfers automatically.',
+  state_discovered: 'We found accounts in your bank messages. Choose the accounts you want to track.',
+  state_waiting_first_transfer_title: 'Waiting for the first incoming transfer',
+  state_waiting_first_transfer: 'We will find your account automatically when a transfer message arrives from a supported bank.',
+  state_paused: 'Tracking is paused for all your accounts. Transfers are not recorded until you resume.',
+  state_bank_not_enabled: 'This bank is not enabled for automatic recording in this build yet. Messages are kept for review.',
+  state_awaiting_first_message: 'Waiting for the first transfer message to confirm once in your bank app.',
+  state_active: 'Active. Incoming transfers to your selected accounts are recorded automatically.',
+  state_unavailable: 'Automatic recording is not available on this device right now. The rest of the app works as usual.',
+  state_ios_automation: 'On iPhone, automatic recording relies on a Shortcuts automation that you set up. This will be available later.',
+  enable: 'Enable automatic recording',
+  tryAgain: 'Try again',
+  skip: 'Skip for now',
+  openSettings: 'Open settings',
+  addManually: 'Add an account manually',
+  manageAccounts: 'Manage accounts',
+  pendingInbox: 'Messages waiting to be processed: {{count}}',
+  softwareKeysNotice: 'Encryption keys on this device are software-protected only, not hardware-backed.',
+  demoBuild: 'Development build',
+} satisfies Translation<typeof ar>;

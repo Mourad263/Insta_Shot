@@ -1,0 +1,32 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+  <!-- New bank messages only. READ_SMS (catch-up scan) is added with F07; WRITE_SMS is never requested. -->
+  <uses-permission android:name="android.permission.RECEIVE_SMS" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- Expedited work below API 31 runs as a short foreground service. -->
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+  <application>
+    <!-- Exempt from Android 8 implicit-broadcast limits; Direct Boot aware so messages that arrive
+         before the first unlock are sealed into device-protected storage. -->
+    <receiver
+      android:name="app.instashot.smscapture.SmsReceiver"
+      android:directBootAware="true"
+      android:exported="true"
+      android:permission="android.permission.BROADCAST_SMS">
+      <intent-filter>
+        <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+      </intent-filter>
+    </receiver>
+
+    <receiver
+      android:name="app.instashot.smscapture.UnlockReceiver"
+      android:exported="false">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.USER_UNLOCKED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

@@ -1,0 +1,26 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'app.instashot'
+version = '0.1.0'
+
+android {
+  namespace "app.instashot.ledger"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+    testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+  }
+}
+
+dependencies {
+  implementation project(':instashot-secure-keys')
+  // SQLCipher Community Edition (BSD-style license); minSdk 23, 16 KB-aligned native libs. See research.md.
+  implementation 'net.zetetic:sqlcipher-android:4.21.0@aar'
+  implementation 'androidx.sqlite:sqlite:2.7.0'
+
+  androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+  androidTestImplementation 'androidx.test:runner:1.7.0'
+}

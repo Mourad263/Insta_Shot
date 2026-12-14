@@ -1,0 +1,15 @@
+export default {
+  title: 'بانتظار المراجعة ({{count}})',
+  knownAmount: 'غير محسوبة في الإجمالي: {{amount}}',
+  noAmount: 'المبلغ غير مؤكد',
+  confirmFirstMessage: 'تحققت منها في تطبيق البنك',
+  confirmFailed: 'تعذر تأكيد الرسالة. حاول مرة أخرى.',
+  reason_fingerprint_unconfirmed: 'أول رسالة من هذا الحساب: تحقق منها في تطبيق البنك ثم أكدها.',
+  reason_unexpected_structure: 'صيغة الرسالة غير معروفة.',
+  reason_multiple_messages: 'الرسالة تحتوي على أكثر من عملية.',
+  reason_invalid_reference: 'الرقم المرجعي غير صحيح.',
+  reason_unregistered_destination: 'الحساب في الرسالة غير مسجل.',
+  reason_bank_not_enabled: 'البنك غير مفعّل للتسجيل التلقائي.',
+  reason_conflicting_reference: 'نفس الرقم المرجعي بمبلغ أو حساب مختلف.',
+  reason_unknown: 'سبب غير معروف.',
+};

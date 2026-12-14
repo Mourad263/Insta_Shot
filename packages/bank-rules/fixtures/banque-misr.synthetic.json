@@ -1,0 +1,128 @@
+{
+  "description": "Synthetic Banque Misr fixtures. 'incoming_300' is the owner-approved text; the other bodies are synthetic, built from the owner-supplied leading phrases. No real customer data. 'demoSet' marks the messages sent by tools/emulator-demo.mjs, in order.",
+  "demoSender": "15550001001",
+  "productionSender": "BanqueMisr",
+  "context": {
+    "enabledBankIds": ["banque_misr"],
+    "accounts": [
+      {
+        "id": "acct-demo-1234",
+        "bankId": "banque_misr",
+        "tracked": true,
+        "identifiers": [{ "kind": "account_suffix", "value": "1234" }]
+      }
+    ],
+    "fingerprints": [
+      {
+        "bankId": "banque_misr",
+        "accountId": "acct-demo-1234",
+        "senderId": "BanqueMisr",
+        "templateId": "bm.instapay.credit.ar.v1"
+      }
+    ]
+  },
+  "fixtures": [
+    {
+      "id": "incoming_300",
+      "set": "golden",
+      "demoSet": 1,
+      "sender": "BanqueMisr",
+      "body": "تم إضافة تحويل لحظي لحسابكم رقم xxx1234 بمبلغ 300 جم من أحمد محمد علي حسن رقم مرجعي 90000000001 يوم 08-12-2026 الساعه 20:34 للمزيد اتصل علي 19888",
+      "expected": {
+        "messageType": "incoming_transfer",
+        "action": "record",
+        "status": "confirmed",
+        "signals": [],
+        "fields": {
+          "amountPiasters": 30000,
+          "currency": "EGP",
+          "destinationId": "1234",
+          "destinationKind": "account_suffix",
+          "reference": "90000000001",
+          "counterpartyName": "أحمد محمد علي حسن",
+          "textDate": "2026-12-08",
+          "textTime": "20:34"
+        }
+      }
+    },
+    {
+      "id": "outgoing_42",
+      "set": "negative",
+      "demoSet": 2,
+      "sender": "BanqueMisr",
+      "body": "تم تنفيذ تحويل لحظي من حسابكم رقم xxx1234 بمبلغ 42 جم الى محمود سامي رقم مرجعي 90000000002 يوم 08-12-2026 الساعه 21:05 للمزيد اتصل علي 19888",
+      "expected": { "messageType": "outgoing_transfer", "action": "ignore", "ignoredKind": "outgoing_transfer", "signals": [] }
+    },
+    {
+      "id": "card_purchase_100",
+      "set": "negative",
+      "demoSet": 3,
+      "sender": "BanqueMisr",
+      "body": "تم الآن خصم 100 جم من بطاقتكم رقم xxx5678 لدى متجر تجريبي يوم 08-12-2026 الساعه 21:10 للمزيد اتصل علي 19888",
+      "expected": { "messageType": "card_purchase", "action": "ignore", "ignoredKind": "card_purchase", "signals": [] }
+    },
+    {
+      "id": "incoming_unknown_suffix",
+      "set": "negative",
+      "demoSet": 4,
+      "sender": "BanqueMisr",
+      "body": "تم إضافة تحويل لحظي لحسابكم رقم xxx1234 بمبلغ 300 جم من أحمد محمد علي حسن رقم مرجعي 90000000005 يوم 08-12-2026 الساعه 20:40 للمزيد اتصل علي 19888 يرجى تحديث بياناتكم عبر الرابط",
+      "expected": {
+        "messageType": "unknown_incoming",
+        "action": "record",
+        "status": "review",
+        "signals": ["unexpected_structure"],
+        "fields": { "amountPiasters": null }
+      }
+    },
+    {
+      "id": "incoming_joined_two",
+      "set": "negative",
+      "demoSet": 5,
+      "sender": "BanqueMisr",
+      "body": "تم إضافة تحويل لحظي لحسابكم رقم xxx1234 بمبلغ 300 جم من أحمد محمد علي حسن رقم مرجعي 90000000006 يوم 08-12-2026 الساعه 20:45 للمزيد اتصل علي 19888 تم إضافة تحويل لحظي لحسابكم رقم xxx1234 بمبلغ 150 جم من سارة محمود رقم مرجعي 90000000007 يوم 08-12-2026 الساعه 20:46 للمزيد اتصل علي 19888",
+      "expected": {
+        "messageType": "unknown_incoming",
+        "action": "record",
+        "status": "review",
+        "signals": ["multiple_messages"],
+        "fields": { "amountPiasters": null }
+      }
+    },
+    {
+      "id": "incoming_arabic_indic_digits",
+      "set": "golden",
+      "sender": "BanqueMisr",
+      "body": "تم إضافة تحويل لحظي لحسابكم رقم xxx١٢٣٤ بمبلغ ١٬٥٠٠٫٥٠ جم من منى علي رقم مرجعي ٩٠٠٠٠٠٠٠٠٠٨ يوم ٠٨-١٢-٢٠٢٦ الساعة ٢١:٠٠ للمزيد اتصل على ١٩٨٨٨",
+      "expected": {
+        "messageType": "incoming_transfer",
+        "action": "record",
+        "status": "confirmed",
+        "signals": [],
+        "fields": { "amountPiasters": 150050, "destinationId": "1234",
+          "destinationKind": "account_suffix", "reference": "90000000008", "textTime": "21:00" }
+      }
+    },
+    {
+      "id": "incoming_other_account",
+      "set": "negative",
+      "sender": "BanqueMisr",
+      "body": "تم إضافة تحويل لحظي لحسابكم رقم xxx9999 بمبلغ 75 جم من عميل تجريبي رقم مرجعي 90000000009 يوم 08-12-2026 الساعه 22:00 للمزيد اتصل علي 19888",
+      "expected": { "messageType": "incoming_transfer", "action": "record", "status": "unassigned", "signals": ["unregistered_destination"] }
+    },
+    {
+      "id": "otp_other",
+      "set": "negative",
+      "sender": "BanqueMisr",
+      "body": "كود التحقق الخاص بكم هو 482913 لا تشاركه مع أحد",
+      "expected": { "messageType": "other", "action": "ignore", "ignoredKind": "other", "signals": [] }
+    },
+    {
+      "id": "spoofed_non_bank_sender",
+      "set": "negative",
+      "sender": "+201000000000",
+      "body": "تم إضافة تحويل لحظي لحسابكم رقم xxx1234 بمبلغ 300 جم من أحمد محمد علي حسن رقم مرجعي 90000000001 يوم 08-12-2026 الساعه 20:34 للمزيد اتصل علي 19888",
+      "expected": { "messageType": "not_bank", "action": "drop", "signals": [] }
+    }
+  ]
+}

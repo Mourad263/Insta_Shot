@@ -1,0 +1,16 @@
+{
+  "name": "@instashot/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/ocr.ts",
+  "types": "src/ocr.ts",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,22 @@
+export default {
+  appName: 'إنستا شوت',
+  loading: 'جارٍ التحميل…',
+  retry: 'إعادة المحاولة',
+  ledgerUnavailable: 'لا يمكن فتح السجل المشفر الآن. افتح قفل الهاتف ثم حاول مرة أخرى.',
+  // Label of the language button: the language a tap switches TO.
+  switchLanguageLabel: 'EN',
+  switchLanguageA11y: 'التبديل إلى اللغة الإنجليزية',
+  currency: 'ج.م',
+  month_1: 'يناير',
+  month_2: 'فبراير',
+  month_3: 'مارس',
+  month_4: 'أبريل',
+  month_5: 'مايو',
+  month_6: 'يونيو',
+  month_7: 'يوليو',
+  month_8: 'أغسطس',
+  month_9: 'سبتمبر',
+  month_10: 'أكتوبر',
+  month_11: 'نوفمبر',
+  month_12: 'ديسمبر',
+};

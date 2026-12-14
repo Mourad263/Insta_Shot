@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  js:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:parser
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm test:tools
+      - name: Translations (Arabic/English key parity, placeholders, no literal user-facing props)
+        run: pnpm check:i18n
+      - name: Privacy (log scan) and release isolation
+        run: pnpm check:privacy
+
+  android:
+    runs-on: ubuntu-24.04
+    needs: js
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:parser
+      - name: Generate native project (CNG)
+        run: pnpm --filter @instashot/mobile prebuild
+      - name: Build debug + release and run JVM unit tests
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug assembleRelease testDebugUnitTest --no-daemon
+      - name: Release APK must not contain demo controls or the demo sender
+        run: |
+          apk=apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          unzip -p "$apk" assets/instashot/rulepack-dev-overlay.json && { echo "dev overlay in release"; exit 1; } || true
+          unzip -p "$apk" 'classes*.dex' | grep -a -q 'DemoControlReceiver' && { echo "demo receiver in release"; exit 1; } || true

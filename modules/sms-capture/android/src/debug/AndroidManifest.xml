@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- DEBUG BUILDS ONLY. Demo control for tools/emulator-demo.mjs. Protected by DUMP, which adb shell
+       holds and third-party apps cannot obtain. Absent from release builds (debug source set). -->
+  <application>
+    <receiver
+      android:name="app.instashot.smscapture.DemoControlReceiver"
+      android:exported="true"
+      android:permission="android.permission.DUMP">
+      <intent-filter>
+        <action android:name="app.instashot.demo.SETUP" />
+        <action android:name="app.instashot.demo.STATUS" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>
